@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ГРАВИТАЦИЯ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@200;400;700;900&family=Raleway:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --void: #04030a;
+    --deep: #0b0820;
+    --core: #1a1040;
+    --glow: #7c4dff;
+    --pulse: #b47fff;
+    --bright: #e8d5ff;
+    --gold: #f5c842;
+    --white: #f0ecff;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--white);
+    font-family: 'Raleway', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--glow);
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    box-shadow: 0 0 20px var(--glow), 0 0 40px var(--glow);
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(124,77,255,0.5);
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.3s ease;
+    transform: translate(-14px, -14px);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .star-field {
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+  .star-field::before, .star-field::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 50% 10%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 35%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 20% 90%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 50%, rgba(200,180,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 40%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(2px 2px at 75% 15%, rgba(200,180,255,0.9) 0%, transparent 100%);
+    animation: drift 30s linear infinite;
+  }
+  .star-field::after {
+    background-image:
+      radial-gradient(1px 1px at 15% 55%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 25%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 80% 45%, rgba(200,180,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 75%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 85%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(2px 2px at 5% 40%, rgba(200,180,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 65%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 95% 25%, rgba(255,255,255,0.5) 0%, transparent 100%);
+    animation-duration: 50s;
+    animation-direction: reverse;
+  }
+  @keyframes drift {
+    0% { transform: translateY(0) rotate(0deg); }
+    100% { transform: translateY(-20px) rotate(2deg); }
+  }
+
+  /* 3D Gravitational Sphere */
+  .gravity-container {
+    position: absolute;
+    width: 500px; height: 500px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    perspective: 800px;
+  }
+  .gravity-sphere {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: rotate3d 20s linear infinite;
+  }
+  @keyframes rotate3d {
+    0%   { transform: rotateX(20deg) rotateY(0deg);   }
+    100% { transform: rotateX(20deg) rotateY(360deg); }
+  }
+
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+    top: 50%; left: 50%;
+    transform-style: preserve-3d;
+  }
+  .ring-1 {
+    width: 300px; height: 300px;
+    margin: -150px;
+    border-color: rgba(124,77,255,0.6);
+    box-shadow: 0 0 15px rgba(124,77,255,0.3), inset 0 0 15px rgba(124,77,255,0.1);
+    animation: pulse-ring 3s ease-in-out infinite;
+  }
+  .ring-2 {
+    width: 400px; height: 400px;
+    margin: -200px;
+    border-color: rgba(124,77,255,0.3);
+    transform: rotateX(60deg);
+    animation: pulse-ring 4s ease-in-out infinite 0.5s;
+  }
+  .ring-3 {
+    width: 480px; height: 480px;
+    margin: -240px;
+    border-color: rgba(124,77,255,0.15);
+    transform: rotateX(80deg) rotateZ(30deg);
+    animation: pulse-ring 5s ease-in-out infinite 1s;
+  }
+  .ring-4 {
+    width: 200px; height: 200px;
+    margin: -100px;
+    border-color: rgba(180,127,255,0.8);
+    transform: rotateY(70deg);
+    animation: pulse-ring 2.5s ease-in-out infinite 0.3s;
+  }
+  @keyframes pulse-ring {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  .core-ball {
+    position: absolute;
+    width: 80px; height: 80px;
+    top: 50%; left: 50%;
+    margin: -40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #c8a8ff, #7c4dff 50%, #2d0080);
+    box-shadow:
+      0 0 30px rgba(124,77,255,0.8),
+      0 0 60px rgba(124,77,255,0.4),
+      0 0 100px rgba(124,77,255,0.2);
+    animation: core-pulse 2s ease-in-out infinite;
+  }
+  @keyframes core-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(124,77,255,0.8), 0 0 60px rgba(124,77,255,0.4); }
+    50% { transform: scale(1.1); box-shadow: 0 0 50px rgba(124,77,255,1), 0 0 100px rgba(124,77,255,0.6); }
+  }
+
+  /* Orbiting particles */
+  .particle {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    top: 50%; left: 50%;
+    box-shadow: 0 0 10px var(--gold);
+  }
+  .p1 { animation: orbit1 6s linear infinite; }
+  .p2 { animation: orbit2 9s linear infinite 2s; background: var(--pulse); box-shadow: 0 0 10px var(--pulse); }
+  .p3 { animation: orbit3 7s linear infinite 1s; }
+  .p4 { animation: orbit4 11s linear infinite 3s; background: #fff; box-shadow: 0 0 10px #fff; }
+  .p5 { animation: orbit1 8s linear infinite 4s; background: var(--pulse); box-shadow: 0 0 10px var(--pulse); }
+  .p6 { animation: orbit3 10s linear infinite 0.5s; background: var(--gold); }
+
+  @keyframes orbit1 {
+    0%   { transform: translate(-4px,-4px) rotateX(20deg) rotateY(0deg)   translateZ(160px); }
+    100% { transform: translate(-4px,-4px) rotateX(20deg) rotateY(360deg) translateZ(160px); }
+  }
+  @keyframes orbit2 {
+    0%   { transform: translate(-4px,-4px) rotateX(60deg) rotateY(0deg)   translateZ(210px); }
+    100% { transform: translate(-4px,-4px) rotateX(60deg) rotateY(360deg) translateZ(210px); }
+  }
+  @keyframes orbit3 {
+    0%   { transform: translate(-4px,-4px) rotateX(45deg) rotateZ(30deg) rotateY(0deg)   translateZ(185px); }
+    100% { transform: translate(-4px,-4px) rotateX(45deg) rotateZ(30deg) rotateY(360deg) translateZ(185px); }
+  }
+  @keyframes orbit4 {
+    0%   { transform: translate(-4px,-4px) rotateY(70deg) rotateX(0deg)   translateZ(130px); }
+    100% { transform: translate(-4px,-4px) rotateY(70deg) rotateX(360deg) translateZ(130px); }
+  }
+
+  /* Hero text */
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 2rem;
+  }
+  .hero-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--glow);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 1s ease both 0.2s;
+  }
+  .hero-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, #c8a8ff 40%, #7c4dff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeUp 1s ease both 0.4s;
+    text-shadow: none;
+  }
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: rgba(200,168,255,0.7);
+    margin-top: 1.5rem;
+    animation: fadeUp 1s ease both 0.6s;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(124,77,255,0.6);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    animation: fadeUp 1s ease both 1.5s;
+  }
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--glow), transparent);
+    animation: scroll-down 2s ease-in-out infinite;
+  }
+  @keyframes scroll-down {
+    0% { transform: scaleY(0); transform-origin: top; opacity: 0; }
+    50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 8rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .section-tag {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--glow);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--glow), transparent);
+    max-width: 80px;
+  }
+
+  h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 2.5rem;
+    color: var(--white);
+  }
+  h2 em {
+    font-style: normal;
+    color: var(--pulse);
+  }
+
+  p {
+    font-size: 1.05rem;
+    line-height: 1.9;
+    color: rgba(240,236,255,0.75);
+    max-width: 680px;
+  }
+
+  /* ── WHAT IS GRAVITY ── */
+  .what-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 4rem;
+  }
+  @media(max-width:700px) { .what-grid { grid-template-columns: 1fr; } }
+
+  .what-cell {
+    background: linear-gradient(135deg, rgba(26,16,64,0.8), rgba(11,8,32,0.9));
+    border: 1px solid rgba(124,77,255,0.15);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .what-cell:hover { border-color: rgba(124,77,255,0.5); }
+  .what-cell::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--glow), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .what-cell:hover::before { opacity: 1; }
+
+  .cell-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .cell-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--pulse);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+  .cell-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(240,236,255,0.65);
+    max-width: 100%;
+  }
+
+  /* highlight ЦЕ */
+  .ce {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* ── PATH SECTION ── */
+  .path-section { background: transparent; }
+
+  .path-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 4rem;
+    position: relative;
+  }
+  .path-steps::before {
+    content: '';
+    position: absolute;
+    left: 30px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--glow), rgba(124,77,255,0.1));
+  }
+
+  .step {
+    display: flex;
+    gap: 2.5rem;
+    padding: 2rem 0;
+    position: relative;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 60px; height: 60px;
+    min-width: 60px;
+    border-radius: 50%;
+    border: 1px solid rgba(124,77,255,0.4);
+    background: var(--core);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--pulse);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .step:hover .step-num {
+    background: var(--glow);
+    border-color: var(--glow);
+    color: white;
+    box-shadow: 0 0 30px rgba(124,77,255,0.6);
+  }
+  .step-body { padding-top: 0.5rem; }
+  .step-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+  .step-desc {
+    font-size: 0.92rem;
+    color: rgba(240,236,255,0.6);
+    line-height: 1.8;
+    max-width: 100%;
+  }
+
+  /* ── ROLES ── */
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .role-card {
+    padding: 2rem 1.5rem;
+    background: linear-gradient(160deg, rgba(26,16,64,0.6), rgba(4,3,10,0.8));
+    border: 1px solid rgba(124,77,255,0.12);
+    border-radius: 2px;
+    text-align: center;
+    transition: all 0.35s;
+    position: relative;
+    overflow: hidden;
+  }
+  .role-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(124,77,255,0.15), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .role-card:hover { transform: translateY(-6px); border-color: rgba(124,77,255,0.4); }
+  .role-card:hover::after { opacity: 1; }
+  .role-emoji { font-size: 1.8rem; display: block; margin-bottom: 0.75rem; }
+  .role-name {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--pulse);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .role-desc { font-size: 0.85rem; color: rgba(240,236,255,0.55); line-height: 1.7; max-width: 100%; }
+
+  /* ── RESULT ── */
+  .result-block {
+    background: linear-gradient(135deg, rgba(26,16,64,0.9), rgba(11,8,32,1));
+    border: 1px solid rgba(124,77,255,0.25);
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+    margin-top: 4rem;
+  }
+  .result-block::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,77,255,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .result-big {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--white);
+    max-width: 700px;
+    position: relative;
+    z-index: 1;
+  }
+  .result-big span { color: var(--gold); }
+
+  /* ── TOOLS ── */
+  .tools-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .tool-pill {
+    padding: 0.6rem 1.4rem;
+    border: 1px solid rgba(124,77,255,0.3);
+    border-radius: 100px;
+    font-size: 0.85rem;
+    color: var(--pulse);
+    letter-spacing: 0.05em;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .tool-pill:hover {
+    background: rgba(124,77,255,0.15);
+    border-color: var(--glow);
+    color: var(--white);
+    box-shadow: 0 0 20px rgba(124,77,255,0.2);
+  }
+
+  /* ── DONATION CTA ── */
+  .cta-section {
+    text-align: center;
+    padding: 8rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124,77,255,0.2), transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .cta-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    line-height: 1.1;
+    position: relative;
+    z-index: 1;
+  }
+  .cta-text {
+    font-size: 1rem;
+    color: rgba(200,168,255,0.7);
+    margin-bottom: 3rem;
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.8;
+  }
+  .cta-btn {
+    display: inline-block;
+    padding: 1.2rem 3.5rem;
+    background: linear-gradient(135deg, #7c4dff, #b47fff);
+    border: none;
+    color: white;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+    box-shadow: 0 0 40px rgba(124,77,255,0.4);
+  }
+  .cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 60px rgba(124,77,255,0.7), 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .cta-note {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: rgba(200,168,255,0.4);
+    letter-spacing: 0.1em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Divider */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(124,77,255,0.3), transparent);
+    margin: 0 auto;
+    max-width: 800px;
+  }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="star-field"></div>
+
+  <div class="gravity-container">
+    <div class="gravity-sphere">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+      <div class="ring ring-4"></div>
+      <div class="core-ball"></div>
+      <div class="particle p1"></div>
+      <div class="particle p2"></div>
+      <div class="particle p3"></div>
+      <div class="particle p4"></div>
+      <div class="particle p5"></div>
+      <div class="particle p6"></div>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-label">Клуб создателей</div>
+    <h1 class="hero-title">ГРАВИТАЦИЯ</h1>
+    <div class="hero-sub">Из идеи — в материю &nbsp;·&nbsp; Из мечты — в реальность</div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Погружение</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- WHAT IS -->
+<section class="reveal">
+  <div class="section-tag">Что это</div>
+  <h2>Не движение <em>из А в Б</em> —<br>притяжение к <em>ЦЕнтру</em></h2>
+  <p>Гравитация — это клуб, где идеи перестают быть идеями. Они уплотняются. Становятся действиями, продуктом, деньгами, ощущением реализованности.</p>
+
+  <div class="what-grid">
+    <div class="what-cell">
+      <span class="cell-icon">🌀</span>
+      <div class="cell-title">Притяжение к <span class="ce">ЦЕ</span></div>
+      <p class="cell-text">Никакого привычного достигаторства «из А в Б». Гравитация собирает в <span class="ce">ЦЕ</span>нтр, в <span class="ce">ЦЕ</span>лостность — в точку, где ты уже есть.</p>
+    </div>
+    <div class="what-cell">
+      <span class="cell-icon">⚡</span>
+      <div class="cell-title">Сила растёт</div>
+      <p class="cell-text">Чем больше участников — тем сильнее гравитационная сила. Каждый новый человек усиливает поле для всех.</p>
+    </div>
+    <div class="what-cell">
+      <span class="cell-icon">💡</span>
+      <div class="cell-title">Идеи уплотняются</div>
+      <p class="cell-text">То, что давно живёт в виде мечты, начинает материализовываться — в действия, в продукт, в материю, в деньги.</p>
+    </div>
+    <div class="what-cell">
+      <span class="cell-icon">✨</span>
+      <div class="cell-title">Реализованность</div>
+      <p class="cell-text">Результат — не галочка в списке. Это ощущение: «я сделал то, что давно хотел, и это изменило мой мир».</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PATH -->
+<section class="reveal">
+  <div class="section-tag">Как устроено</div>
+  <h2>Путь Героя за <em>6 встреч</em></h2>
+  <p>Каждый цикл — это совместный фильм, который мы проживаем вместе. Не смотрим — проживаем. По ту сторону экрана.</p>
+
+  <div class="path-steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-body">
+        <div class="step-title">Обычный мир</div>
+        <div class="step-desc">Ты приходишь с тем, что есть. С мечтой, которая пока не нашла форму. Это точка входа.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-body">
+        <div class="step-title">Зов</div>
+        <div class="step-desc">Что-то внутри давно зовёт. Цикл помогает это услышать, сформулировать, назвать.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-body">
+        <div class="step-title">Испытание</div>
+        <div class="step-desc">Остальные участники становятся поддержкой, триггером, антагонистом — всё как в кино жизни.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-body">
+        <div class="step-title">Трансформация</div>
+        <div class="step-desc">Идея обретает форму. Начинается движение от мечты к материи.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-body">
+        <div class="step-title">Кризис и прорыв</div>
+        <div class="step-desc">Самый важный момент пути. Группа держит, когда одному не хватает сил.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">06</div>
+      <div class="step-body">
+        <div class="step-title">Возвращение с даром</div>
+        <div class="step-desc">Что-то новое создано. Что-то, чего не было до — но очень хотелось, даже если неосознанно.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ROLES -->
+<section class="reveal">
+  <div class="section-tag">Роли в группе</div>
+  <h2>Каждый — <em>герой</em> своей истории</h2>
+  <p>Для других ты становишься именно тем, кто нужен в данный момент их пути.</p>
+
+  <div class="roles-grid">
+    <div class="role-card">
+      <span class="role-emoji">🦸</span>
+      <div class="role-name">Герой</div>
+      <p class="role-desc">У каждого своя цель, свой путь, своя история</p>
+    </div>
+    <div class="role-card">
+      <span class="role-emoji">🤝</span>
+      <div class="role-name">Союзник</div>
+      <p class="role-desc">Поддержка и ресурс в нужный момент</p>
+    </div>
+    <div class="role-card">
+      <span class="role-emoji">⚡</span>
+      <div class="role-name">Триггер</div>
+      <p class="role-desc">Тот, кто запускает трансформацию одним словом</p>
+    </div>
+    <div class="role-card">
+      <span class="role-emoji">🐉</span>
+      <div class="role-name">Антагонист</div>
+      <p class="role-desc">Сопротивление, которое делает героя сильнее</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RESULT -->
+<section class="reveal">
+  <div class="section-tag">Результат</div>
+  <h2>Что ты создашь</h2>
+
+  <div class="result-block">
+    <div class="result-big">
+      Что-то <span>новое в своём мире</span> —<br>
+      чего не было до этого,<br>
+      но очень хотелось.<br>
+      Даже если неосознанно.
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section class="reveal">
+  <div class="section-tag">Дополнительно</div>
+  <h2>Инструменты <em>генеративных изменений</em></h2>
+  <p>В процессе ты можешь освоить инструменты, которые работают — для себя или своего окружения.</p>
+
+  <div class="tools-list">
+    <div class="tool-pill">Работа с мечтой</div>
+    <div class="tool-pill">Материализация идей</div>
+    <div class="tool-pill">Групповая динамика</div>
+    <div class="tool-pill">Путь Героя</div>
+    <div class="tool-pill">Генеративные практики</div>
+    <div class="tool-pill">Трансформационные циклы</div>
+    <div class="tool-pill">Работа с сопротивлением</div>
+    <div class="tool-pill">Точка ЦЕлостности</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section reveal">
+  <div class="cta-glow"></div>
+  <div class="cta-label">Первый фрактальный цикл</div>
+  <h2 class="cta-title">Войти<br>в гравитацию</h2>
+  <p class="cta-text">Участие в первом цикле — за донейшн.<br>6 встреч. Путь Героя. Твой результат.</p>
+  <a href="https://t.me/+PAjEhf48Owg0OGY6" target="_blank" class="cta-btn">Хочу участвовать</a>
+  <div class="cta-note">Участие по донейшн · Первый фрактальный цикл</div>
+</div>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 6 + 'px';
+    cursor.style.top  = my - 6 + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx - 20) * 0.12;
+    ry += (my - ry - 20) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => io.observe(el));
+
+  // Parallax on sphere with mouse
+  const sphere = document.querySelector('.gravity-sphere');
+  document.addEventListener('mousemove', e => {
+    const x = (e.clientX / window.innerWidth  - 0.5) * 20;
+    const y = (e.clientY / window.innerHeight - 0.5) * 10;
+    sphere.style.transform = `rotateX(${20 + y}deg) rotateY(${x}deg)`;
+  });
+</script>
+</body>
+</html>
